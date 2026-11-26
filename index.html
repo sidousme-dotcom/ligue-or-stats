@@ -210,6 +210,20 @@ tr.top3 .rk{background:var(--gold);color:var(--char)}
 footer{color:var(--mute);font-size:12px;text-align:center;padding-block:6px 26px}
 footer img{height:30px;vertical-align:middle;margin:0 4px;border-radius:3px}
 
+/* tableau sombre façon stats center (stats équipes) */
+.tw.dk{background:var(--char);border:0;border-radius:20px;box-shadow:0 10px 30px rgba(28,26,23,.18)}
+.dk th{background:var(--char);color:var(--onchar2);font-size:14px;padding:14px 10px;border-bottom:1px solid var(--char3)}
+.dk th.s{color:var(--gold)}
+.dk td{background:var(--char);color:#fff;border-bottom:1px solid var(--char3);padding:11px 10px;font-size:15px}
+.dk tbody tr:nth-child(even) td{background:var(--char2)}
+.dk tbody tr:hover td{background:var(--char3)}
+.dk tr.mine td,.dk tbody tr.mine:nth-child(even) td{background:#4a3818}
+.dk td.nm{font:700 17px/1.1 var(--fd);text-transform:uppercase;letter-spacing:.2px}
+.dk td.nm a:hover{color:var(--gold)}
+.dk td.b{color:var(--gold)}
+.dk .gs{border-left:1px solid var(--char3)}
+.dk .pos{color:#63d394}.dk .neg{color:#ff8073}
+.dk .badge{width:34px;height:34px;font-size:11px}
 @media print{
   header,nav,.tools,.chips,.noprint,.filters{display:none!important}
   body{background:#fff}
@@ -425,12 +439,12 @@ function table(id, cols, rows, opt = {}) {
       return st.asc ? r : -r;
     });
   }
-  const th = cols.map((c, i) => `<th class="${c.c && c.c.includes('l') ? 'l' : ''} ${c.c && c.c.includes('c1') ? 'c1' : ''} ${c.v ? '' : 'ns'} ${st.k === i ? 's' + (st.asc ? ' asc' : '') : ''}" ${c.v ? `data-t="${id}" data-i="${i}"` : ''} title="${esc(c.t || '')}">${esc(c.l)}</th>`).join('');
+  const th = cols.map((c, i) => `<th class="${c.c && c.c.includes('gs') ? 'gs' : ''} ${c.c && c.c.includes('l') ? 'l' : ''} ${c.c && c.c.includes('c1') ? 'c1' : ''} ${c.v ? '' : 'ns'} ${st.k === i ? 's' + (st.asc ? ' asc' : '') : ''}" ${c.v ? `data-t="${id}" data-i="${i}"` : ''} title="${esc(c.t || '')}">${esc(c.l)}</th>`).join('');
   const tr = list.map((r, ri) => `<tr class="${opt.rc ? opt.rc(r) : ''}">` + cols.map(c => {
     const v = c.h ? c.h(r, ri) : (c.f || (x => x ?? ''))(c.v(r));
     return `<td class="${c.c || ''}">${v}</td>`;
   }).join('') + '</tr>').join('');
-  return `<div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${tr}${opt.foot || ''}</tbody></table></div>`;
+  return `<div class="tw ${opt.cls || ''}"><table><thead><tr>${th}</tr></thead><tbody>${tr}${opt.foot || ''}</tbody></table></div>`;
 }
 document.addEventListener('click', e => {
   const h = e.target.closest('th[data-t]');
@@ -723,19 +737,27 @@ function vStats(C) {
       o('EV adv.', t => t.op.EV / t.J)
     ]);
   } else {
-    cols = base.concat([
-      ...(m === 'cum' ? [{l: 'V', v: t => t.V}, {l: 'D', v: t => t.D}] : []),
-      c('PTS', 'PTS'), c('PTS enc.', 'PE'), {l: 'Diff.', v: t => tv(t, 'DIFF', m), h: t => sgc(m === 'moy' ? +f1(tv(t, 'DIFF', m)) : tv(t, 'DIFF', m))},
-      c('2PR', '2PR'), c('2PT', '2PT'), c('2P%', '2P%'), c('3PR', '3PR'), c('3PT', '3PT'), c('3P%', '3P%'),
-      c('TR', 'TR'), c('TT', 'TT'), c('T%', 'T%'), c('LFR', 'LFR'), c('LFT', 'LFT'), c('LF%', 'LF%'),
-      c('RO', 'RO'), c('RD', 'RD'), c('REB', 'REB'), c('PD', 'PD'), c('BP', 'BP'), c('IN', 'IN'), c('CT', 'CTR'),
-      c('F', 'F'), c('FP', 'FP'), c('EV', 'EV')
-    ]);
+    const g = (o) => Object.assign(o, {c: (o.c || '') + ' gs'});
+    cols = [
+      {l: 'Club', c: 'l nm c1', v: t => t.name, h: t => tbl(t.name)},
+      {l: 'MJ', v: t => t.J, c: 'b'},
+      {l: 'V-D', v: t => t.V, h: t => `${t.V}-${t.D}`},
+      {l: '%V', v: t => div(t.V, t.J), f: x => isFinite(x) ? (x * 100).toFixed(1) : '–', t: '% de victoires'},
+      c('PTS', 'PTS'), c('PE', 'PE', null, 'Points encaissés'),
+      {l: "Diff.", v: t => tv(t, "DIFF", m), h: t => { const x = tv(t, "DIFF", m); return `<span class="${x > 0 ? "pos" : x < 0 ? "neg" : ""}">${x > 0 ? "+" : ""}${m === "moy" ? f1(x) : x}</span>`; }},
+      g(c('2R', '2PR', null, 'Tirs à 2 pts réussis')), c('2T', '2PT', null, 'Tirs à 2 pts tentés'), c('%2P', '2P%'),
+      g(c('3R', '3PR', null, 'Tirs à 3 pts réussis')), c('3T', '3PT', null, 'Tirs à 3 pts tentés'), c('%3P', '3P%'),
+      g(c('LFR', 'LFR', null, 'Lancers francs réussis')), c('LFT', 'LFT', null, 'Lancers francs tentés'), c('%LF', 'LF%'),
+      g(c('RO', 'RO', null, 'Rebonds offensifs')), c('RD', 'RD', null, 'Rebonds défensifs'), Object.assign(c('RT', 'REB', null, 'Rebonds totaux'), {c: 'b'}),
+      g(c('PD', 'PD', null, 'Passes décisives')), c('CT', 'CTR', null, 'Contres'), c('INT', 'IN', null, 'Interceptions'), c('BP', 'BP', null, 'Balles perdues'),
+      c('F', 'F', null, 'Fautes'), c('FP', 'FP', null, 'Fautes provoquées'),
+      g(c('EV', 'EV', null, 'Évaluation'))
+    ];
   }
   const ts = C.standings.filter(t => t.J);
   return `<h2>Statistiques par équipe</h2><div class="sub">${esc(C.L.label)} · après la journée ${C.J} · cliquez un en-tête pour trier</div><div class="tools">${seg}</div>`
-    + table('st' + S.lg + tab, cols, ts, {sort: 2, asc: tab === "def", rc: t => mine(t.name) ? "mine" : ""})
-    + `<div class="note">R = réussis, T = tentés · PD passes décisives · BP balles perdues · IN interceptions · CT contres · F fautes · FP fautes provoquées · EV évaluation. ${tab === 'adv' ? 'Possessions et stats complémentaires issues des fiches FIBA.' : ''}</div>`;
+    + table('st' + S.lg + tab, cols, ts, {cls: 'dk', sort: tab === 'moy' || tab === 'cum' ? null : 2, asc: tab === "def", rc: t => mine(t.name) ? "mine" : ""})
+    + `<div class="note">R = réussis, T = tentés · RO / RD / RT rebonds offensifs / défensifs / totaux · PD passes décisives · BP balles perdues · INT interceptions · CT contres · F fautes · FP fautes provoquées · EV évaluation. ${tab === 'adv' ? 'Possessions et stats complémentaires issues des fiches FIBA.' : ''}</div>`;
 }
 
 /* ================= routeur ================= */
