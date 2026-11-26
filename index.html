@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ligue d'Or – Statistiques (accès privé)</title>
+<style>
+:root{
+  --bg:#f4f5f7;--card:#fff;--ink:#1c2230;--mute:#6b7385;--line:#e3e6ec;
+  --head:#141a26;--acc:#e8590c;--acc2:#fff1e8;--win:#1f8a4c;--loss:#c23b32;--mine:#fff7d6;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+button,select,input{font:inherit}
+.hide{display:none!important}
+
+/* ---- connexion ---- */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#141a26 0%,#283246 100%)}
+.lbox{width:100%;max-width:380px;background:var(--card);border-radius:14px;padding:28px 26px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.lbox .ball{width:46px;height:46px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;font-size:24px;margin-bottom:12px}
+.lbox h1{font-size:20px;margin:0 0 2px}
+.lbox p{margin:0 0 18px;color:var(--mute)}
+.lbox label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+.lbox input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fafbfc}
+.lbox input:focus{outline:2px solid var(--acc);border-color:transparent}
+.lbox button{width:100%;margin-top:18px;padding:11px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.lbox button:disabled{opacity:.6;cursor:wait}
+.err{color:var(--loss);font-size:13px;margin-top:10px;min-height:18px}
+.lbox small{display:block;margin-top:14px;color:var(--mute);font-size:12px}
+
+/* ---- en-tête ---- */
+header{background:var(--head);color:#fff;position:sticky;top:0;z-index:10}
+.bar{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+.brand i{width:28px;height:28px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-style:normal}
+.seg{display:inline-flex;background:#263045;border-radius:8px;padding:3px}
+.seg button{border:0;background:none;color:#c9d0de;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--acc);color:#fff}
+.bar select{background:#263045;color:#fff;border:0;border-radius:8px;padding:6px 8px}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:#c9d0de}
+.who b{color:#fff}
+.who button{background:none;border:1px solid #3a4560;color:#fff;border-radius:7px;padding:4px 10px;cursor:pointer}
+nav{border-top:1px solid #263045}
+nav .in{max-width:1240px;margin:0 auto;padding:0 10px;display:flex;overflow-x:auto;scrollbar-width:none}
+nav a{padding:10px 12px;text-decoration:none;color:#c9d0de;white-space:nowrap;border-bottom:3px solid transparent;font-weight:600}
+nav a.on{color:#fff;border-bottom-color:var(--acc)}
+
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+h2{font-size:20px;margin:4px 0 14px}
+h3{font-size:15px;margin:22px 0 10px}
+.sub{color:var(--mute);font-size:13px;margin:-10px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.kpi span{display:block;color:var(--mute);font-size:12px}
+.kpi b{font-size:22px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools select,.tools input{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pill{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px}
+.pill button{border:0;background:none;padding:5px 11px;border-radius:6px;cursor:pointer;color:var(--mute);font-weight:600}
+.pill button.on{background:var(--ink);color:#fff}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--acc)}
+
+/* ---- tableaux ---- */
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{background:#f7f8fa;font-size:12px;color:var(--mute);font-weight:700;position:sticky;top:0;cursor:pointer;user-select:none}
+th.ns{cursor:default}
+th.s::after{content:" ▼";font-size:9px}
+th.s.asc::after{content:" ▲"}
+td.l,th.l{text-align:left}
+td.nm{font-weight:600}
+td.nm a,td a.tl{text-decoration:none}
+td.nm a:hover,a.tl:hover{color:var(--acc);text-decoration:underline}
+td.b{font-weight:800}
+tbody tr:hover{background:#fafbfc}
+tr.mine td{background:var(--mine)}
+tr.tot td{font-weight:700;background:#f7f8fa}
+tr.dnp td{color:#9aa1b0}
+td.c1,th.c1{position:sticky;left:0;background:inherit;z-index:1}
+tbody td.c1{background:var(--card)}
+tr.mine td.c1{background:var(--mine)}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#eef0f4;color:var(--mute);margin-left:5px;vertical-align:1px}
+.tag.e{background:#e6f3ff;color:#1d5fa8}.tag.a{background:#fdeceb;color:#a3332b}
+.st{color:var(--acc);font-weight:800}
+.f{display:inline-block;width:18px;height:18px;border-radius:4px;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;margin-left:2px}
+.f.v{background:var(--win)}.f.d{background:var(--loss)}
+.pos{color:var(--win)}.neg{color:var(--loss)}
+.note{color:var(--mute);font-size:12px;margin-top:8px}
+
+/* ---- matchs ---- */
+.match{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.match:hover{border-color:var(--acc);box-shadow:0 2px 10px rgba(232,89,12,.1)}
+.match .meta{font-size:12px;color:var(--mute);margin-bottom:6px}
+.match .row{display:flex;justify-content:space-between;padding:2px 0;font-size:15px}
+.match .row.w{font-weight:800}
+.match .row span:last-child{font-variant-numeric:tabular-nums}
+.match .qs{font-size:12px;color:var(--mute);margin-top:6px}
+.score{display:flex;align-items:center;justify-content:center;gap:24px;padding:18px 10px;flex-wrap:wrap;text-align:center}
+.score .tm{min-width:140px}
+.score .tm a{font-size:18px;font-weight:800;text-decoration:none}
+.score .tm small{display:block;color:var(--mute)}
+.score .pts{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums}
+.score .pts.lo{color:#9aa1b0}
+.score .mid{color:var(--mute);font-size:13px}
+
+/* ---- leaders ---- */
+.ldr h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--mute)}
+.ldr ol{margin:0;padding:0;list-style:none}
+.ldr li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.ldr li:first-child{border-top:0}
+.ldr li .n{width:18px;color:var(--mute);font-weight:700}
+.ldr li .w{flex:1;min-width:0}
+.ldr li .w a{font-weight:600;text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ldr li .w a:hover{color:var(--acc)}
+.ldr li .w small{color:var(--mute)}
+.ldr li .v{font-weight:800;font-variant-numeric:tabular-nums}
+.ldr li:first-child .v{color:var(--acc);font-size:17px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chips a{padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:13px}
+.chips a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips a.my{border-color:var(--acc)}
+.thead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.thead .rec{color:var(--mute)}
+footer{color:var(--mute);font-size:12px;text-align:center;padding:20px}
+
+@media print{
+  header,nav,.tools,.chips,.noprint{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .tw,.card{border:0}
+  th{position:static}
+}
+@media (max-width:640px){
+  .who span{display:none}
+  .score .pts{font-size:32px}
+  th,td{padding:6px 6px}
+}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="lbox" id="lform" autocomplete="on">
+    <div class="ball">🏀</div>
+    <h1>Ligue d'Or – Statistiques</h1>
+    <p>Espace privé des clubs et de la fédération</p>
+    <label for="lid">Identifiant</label>
+    <input id="lid" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false">
+    <label for="lpw">Mot de passe</label>
+    <input id="lpw" name="password" type="password" autocomplete="current-password" required>
+    <button id="lbtn" type="submit">Se connecter</button>
+    <div class="err" id="lerr"></div>
+    <small>Les données sont chiffrées : elles ne s'affichent qu'avec un compte valide.</small>
+  </form>
+</section>
+
+<section id="app" class="hide">
+  <header>
+    <div class="bar">
+      <div class="brand"><i>🏀</i>Ligue d'Or</div>
+      <div class="seg" id="lgSeg"><button data-lg="H">Hommes</button><button data-lg="D">Dames</button></div>
+      <select id="jSel" title="Situation après la journée"></select>
+      <div class="who"><span id="whoTxt"></span><button id="logout">Déconnexion</button></div>
+    </div>
+    <nav><div class="in" id="nav"></div></nav>
+  </header>
+  <main id="main"></main>
+  <footer id="foot"></footer>
+</section>
+
+<script src="donnees.js"></script>
+<script>
+"use strict";
+/* ================= utilitaires ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const ub64 = u => btoa(String.fromCharCode.apply(null, Array.from(u)));
+const div = (a, b) => b ? a / b : NaN;
+const f1 = x => (x == null || !isFinite(x)) ? '–' : (Math.round(x * 10) / 10).toFixed(1);
+const f0 = x => (x == null || !isFinite(x)) ? '–' : String(Math.round(x));
+const pc = x => (x == null || !isFinite(x)) ? '–' : (x * 100).toFixed(1);
+const sg = x => (x == null || !isFinite(x)) ? '–' : (x > 0 ? '+' : '') + (Number.isInteger(x) ? x : f1(x));
+const sgc = x => `<span class="${x > 0 ? 'pos' : x < 0 ? 'neg' : ''}">${sg(x)}</span>`;
+const fmin = m => { if (!m) return '0:00'; const t = Math.round(m * 60); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const fdate = d => d ? d.split('-').reverse().join('/') : '';
+const enc = encodeURIComponent;
+
+/* ================= chiffrement ================= */
+async function openBox(key, box) {
+  const iv = b64(box.iv), ct = b64(box.ct), mac = b64(box.mac);
+  const msg = new Uint8Array(iv.length + ct.length); msg.set(iv); msg.set(ct, iv.length);
+  const hk = await crypto.subtle.importKey('raw', key.slice(32, 64), {name: 'HMAC', hash: 'SHA-256'}, false, ['verify']);
+  if (!await crypto.subtle.verify('HMAC', hk, mac, msg)) throw new Error('auth');
+  const ak = await crypto.subtle.importKey('raw', key.slice(0, 32), 'AES-CBC', false, ['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({name: 'AES-CBC', iv}, ak, ct));
+}
+async function unlock(dkey) {
+  const bytes = await openBox(dkey, window.LIGUE_ENC.data);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function login(id, pw) {
+  const E = window.LIGUE_ENC;
+  const a = E.accounts.find(x => x.id === id.trim().toLowerCase());
+  if (!a) throw new Error('auth');
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.trim()), 'PBKDF2', false, ['deriveBits']);
+  const kek = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: b64(a.salt), iterations: E.iter}, base, 512));
+  const dkey = await openBox(kek, a.key);
+  const data = await unlock(dkey);
+  sessionStorage.setItem('ligue_s', JSON.stringify({k: ub64(dkey), id: a.id, role: a.role, team: a.team}));
+  return {data, user: a};
+}
+
+/* ================= état ================= */
+let DATA = null, USER = null;
+const S = {lg: 'H', upTo: {}, mode: 'moy', minG: 1, teamF: '', q: '', statTab: 'moy', ldrTab: 'j'};
+const SORT = {};
+const CACHE = {};
+
+/* ================= calculs ================= */
+const LI = {j:0,t:1,no:2,n:3,tit:4,min:5,'2PR':6,'2PT':7,'3PR':8,'3PT':9,LFR:10,LFT:11,RO:12,RD:13,PD:14,BP:15,IN:16,CT:17,F:18,FP:19,PM:20,EV:21,PTS:22};
+const TS_KEYS = ['2PR','2PT','3PR','3PT','LFR','LFT','RO','RD','PD','BP','IN','CTR','F','FP','EV','ptsBP','ptsRaq','pts2c','ptsCA','ptsCABP','ptsBanc'];
+
+function league() { return DATA.leagues[S.lg]; }
+function maxJ() { return Math.max(0, ...league().matches.map(m => m.j)); }
+function upTo() { const m = maxJ(); return Math.min(S.upTo[S.lg] || m, m); }
+
+function ctx() {
+  const L = league(), J = upTo(), key = S.lg + J;
+  if (CACHE[key]) return CACHE[key];
+  const ms = L.matches.filter(m => m.j <= J);
+  const zero = () => Object.fromEntries(TS_KEYS.map(k => [k, 0]));
+  const T = {};
+  const mk = n => T[n] || (T[n] = {name: n, J: 0, V: 0, D: 0, PM: 0, PE: 0, dom: [0, 0], ext: [0, 0], st: zero(), op: zero(), poss: 0, oposs: 0, games: [], avMax: 0, serie: 0});
+  L.teams.forEach(mk);
+  const byJT = {};
+  for (const m of ms) {
+    for (const [me, op, home] of [[m.h, m.a, true], [m.a, m.h, false]]) {
+      const t = mk(me.team), win = me.pts > op.pts;
+      t.J++; t[win ? 'V' : 'D']++; t.PM += me.pts; t.PE += op.pts;
+      (home ? t.dom : t.ext)[win ? 0 : 1]++;
+      for (const k of TS_KEYS) { t.st[k] += me.st[k] || 0; t.op[k] += op.st[k] || 0; }
+      t.poss += me.poss || 0; t.oposs += op.poss || 0;
+      t.avMax = Math.max(t.avMax, me.st.avMax || 0); t.serie = Math.max(t.serie, me.st.serieMax || 0);
+      t.games.push({m, me, op, home, win});
+      byJT[m.j + '|' + me.team] = m;
+    }
+  }
+  const teams = Object.values(T);
+  teams.forEach(t => { t.pts = 2 * t.V + t.D; t.diff = t.PM - t.PE; t.games.sort((a, b) => a.m.j - b.m.j || (a.m.date || '').localeCompare(b.m.date || '')); });
+  const standings = teams.filter(t => t.J > 0 || L.teams.includes(t.name))
+    .sort((a, b) => b.pts - a.pts || b.diff - a.diff || b.PM - a.PM || a.name.localeCompare(b.name));
+  standings.forEach((t, i) => t.rank = i + 1);
+
+  // joueurs
+  const P = {};
+  const pk = (t, n) => t + '|' + n;
+  for (const r of L.lines) {
+    if (r[0] > J) continue;
+    const k = pk(r[1], r[3]);
+    const p = P[k] || (P[k] = {key: k, t: r[1], n: r[3], nos: [], MJ: 0, tit: 0, s: new Array(23).fill(0), log: [], st: ''});
+    if (r[2] !== '' && !p.nos.includes(r[2])) p.nos.push(r[2]);
+    const played = r[5] > 0 || r.slice(6, 23).some(v => v);
+    if (played) p.MJ++;
+    p.tit += r[4];
+    for (let i = 5; i < 23; i++) if (i !== 20 || true) p.s[i] += r[i] || 0;
+    p.log.push({r, m: byJT[r[0] + '|' + r[1]], played});
+  }
+  for (const x of L.roster) {
+    const k = pk(x.t, x.n);
+    if (!P[k]) P[k] = {key: k, t: x.t, n: x.n, nos: x.no ? [x.no] : [], MJ: 0, tit: 0, s: new Array(23).fill(0), log: []};
+    P[k].st = x.s;
+  }
+  const players = Object.values(P);
+  const res = {L, J, ms, T, teams, standings, players, byJT};
+  CACHE[key] = res;
+  return res;
+}
+
+/* stats joueur : valeur cumulée ou moyenne */
+function pv(p, k, mode) {
+  const s = p.s, g = mode === 'moy' ? (p.MJ || NaN) : 1;
+  const tr = s[6] + s[8], tt = s[7] + s[9];
+  switch (k) {
+    case 'MIN': return s[5] / g;
+    case 'TR': return tr / g; case 'TT': return tt / g; case 'T%': return div(tr, tt);
+    case '2P%': return div(s[6], s[7]); case '3P%': return div(s[8], s[9]); case 'LF%': return div(s[10], s[11]);
+    case 'REB': return (s[12] + s[13]) / g;
+    case 'eFG%': return div(tr + .5 * s[8], tt);
+    case 'TS%': return div(s[22], 2 * (tt + .44 * s[11]));
+    default: return s[LI[k]] / g;
+  }
+}
+/* stats équipe */
+function tv(t, k, mode) {
+  const s = t.st, o = t.op, g = mode === 'moy' ? (t.J || NaN) : 1;
+  const tr = s['2PR'] + s['3PR'], tt = s['2PT'] + s['3PT'];
+  switch (k) {
+    case 'PTS': return t.PM / g; case 'PE': return t.PE / g; case 'DIFF': return (t.PM - t.PE) / g;
+    case 'TR': return tr / g; case 'TT': return tt / g; case 'T%': return div(tr, tt);
+    case '2P%': return div(s['2PR'], s['2PT']); case '3P%': return div(s['3PR'], s['3PT']); case 'LF%': return div(s.LFR, s.LFT);
+    case 'REB': return (s.RO + s.RD) / g;
+    case 'POSS': return t.poss / g;
+    case 'ORTG': return div(t.PM, t.poss) * 100; case 'DRTG': return div(t.PE, t.oposs) * 100;
+    case 'NET': return div(t.PM, t.poss) * 100 - div(t.PE, t.oposs) * 100;
+    case 'eFG%': return div(tr + .5 * s['3PR'], tt);
+    case 'TS%': return div(t.PM, 2 * (tt + .44 * s.LFT));
+    case 'BP%': return div(s.BP, t.poss);
+    case 'AST%': return div(s.PD, tr);
+    case '%RAQ': return div(s.ptsRaq, t.PM); case '%BANC': return div(s.ptsBanc, t.PM);
+    case 'OPTS_RAQ': return o.ptsRaq / g; case 'OREB': return (o.RO + o.RD) / g;
+    case 'OT%': return div(o['2PR'] + o['3PR'], o['2PT'] + o['3PT']); case 'O3P%': return div(o['3PR'], o['3PT']);
+    case 'OBP': return o.BP / g;
+    default: return (s[k] || 0) / g;
+  }
+}
+
+/* ================= tableau triable ================= */
+function table(id, cols, rows, opt = {}) {
+  const st = SORT[id] || (SORT[id] = {k: opt.sort ?? null, asc: !!opt.asc});
+  let list = rows.slice();
+  if (st.k != null) {
+    const c = cols[st.k];
+    if (c && c.v) list.sort((a, b) => {
+      let x = c.v(a), y = c.v(b);
+      const nx = x == null || (typeof x === 'number' && !isFinite(x)), ny = y == null || (typeof y === 'number' && !isFinite(y));
+      if (nx && ny) return 0; if (nx) return 1; if (ny) return -1;
+      const r = typeof x === 'string' ? x.localeCompare(y) : x - y;
+      return st.asc ? r : -r;
+    });
+  }
+  const th = cols.map((c, i) => `<th class="${c.c && c.c.includes('l') ? 'l' : ''} ${c.c && c.c.includes('c1') ? 'c1' : ''} ${c.v ? '' : 'ns'} ${st.k === i ? 's' + (st.asc ? ' asc' : '') : ''}" ${c.v ? `data-t="${id}" data-i="${i}"` : ''} title="${esc(c.t || '')}">${esc(c.l)}</th>`).join('');
+  const tr = list.map((r, ri) => `<tr class="${opt.rc ? opt.rc(r) : ''}">` + cols.map(c => {
+    const v = c.h ? c.h(r, ri) : (c.f || (x => x ?? ''))(c.v(r));
+    return `<td class="${c.c || ''}">${v}</td>`;
+  }).join('') + '</tr>').join('');
+  return `<div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${tr}${opt.foot || ''}</tbody></table></div>`;
+}
+document.addEventListener('click', e => {
+  const h = e.target.closest('th[data-t]');
+  if (!h) return;
+  const id = h.dataset.t, i = +h.dataset.i, st = SORT[id];
+  if (st.k === i) st.asc = !st.asc; else { st.k = i; st.asc = false; }
+  render();
+});
+
+/* ================= liens ================= */
+const tlink = n => `<a class="tl" href="#${S.lg}/equipe/${enc(n)}">${esc(n)}</a>`;
+const plink = p => `<a href="#${S.lg}/joueur/${enc(p.key)}">${esc(p.n)}</a>`;
+const stag = s => s === 'Espoir' ? '<span class="tag e">Espoir</span>' : s === 'Ajouté' ? '<span class="tag a">Ajouté</span>' : '';
+const mine = n => USER && USER.team && n && n.toLowerCase() === USER.team.toLowerCase();
+function form(t, n = 5) { return t.games.slice(-n).map(g => `<span class="f ${g.win ? 'v' : 'd'}" title="J${g.m.j} ${g.home ? 'vs' : '@'} ${esc(g.op.team)} ${g.me.pts}-${g.op.pts}">${g.win ? 'V' : 'D'}</span>`).join(''); }
+
+/* ================= vues ================= */
+const VIEWS = [
+  ['classement', 'Classement'], ['resultats', 'Résultats & Box scores'], ['leaders', 'Leaders'],
+  ['equipe', 'Fiches équipes'], ['joueurs', 'Stats joueurs'], ['stats', 'Moyennes équipes']
+];
+
+function vClassement(C) {
+  const cols = [
+    {l: 'Rg', v: t => t.rank, c: 'b'},
+    {l: 'Équipe', c: 'l nm c1', v: t => t.name, h: t => tlink(t.name)},
+    {l: 'J', v: t => t.J}, {l: 'V', v: t => t.V}, {l: 'D', v: t => t.D},
+    {l: 'Pts', v: t => t.pts, c: 'b', t: '2 pts victoire, 1 pt défaite'},
+    {l: 'PM', v: t => t.PM, t: 'Points marqués'}, {l: 'PE', v: t => t.PE, t: 'Points encaissés'},
+    {l: 'Diff.', v: t => t.diff, h: t => sgc(t.diff)},
+    {l: 'PM/m', v: t => div(t.PM, t.J), f: f1}, {l: 'PE/m', v: t => div(t.PE, t.J), f: f1},
+    {l: 'Dom.', v: t => t.dom[0], h: t => `${t.dom[0]}-${t.dom[1]}`}, {l: 'Ext.', v: t => t.ext[0], h: t => `${t.ext[0]}-${t.ext[1]}`},
+    {l: 'Forme', h: t => form(t)}
+  ];
+  const last = C.ms.filter(m => m.j === C.J);
+  return `<h2>Classement – ${esc(C.L.label)}</h2><div class="sub">Situation après la journée ${C.J} · départage : points, différence, points marqués</div>`
+    + table('cl' + S.lg, cols, C.standings, {sort: null, rc: t => mine(t.name) ? 'mine' : ''})
+    + `<div class="note">Barème : 2 pts par victoire, 1 pt par défaite. Les confrontations directes (règlement FIBB) ne sont pas appliquées.</div>`
+    + (last.length ? `<h3>Résultats de la journée ${C.J}</h3><div class="grid g4">${last.map(matchCard).join('')}</div>` : '');
+}
+
+function matchCard(m) {
+  const w = m.h.pts > m.a.pts;
+  const qs = m.h.q.map((x, i) => x == null ? null : `${x}-${m.a.q[i]}`).filter(Boolean).join(' · ');
+  return `<a class="match" href="#${S.lg}/match/${m.id}"><div class="meta">J${m.j} · ${fdate(m.date)}${m.fiche ? ' · fiche ' + esc(m.fiche) : ''}</div>
+    <div class="row ${w ? 'w' : ''}"><span>${esc(m.h.team)}</span><span>${m.h.pts}</span></div>
+    <div class="row ${!w ? 'w' : ''}"><span>${esc(m.a.team)}</span><span>${m.a.pts}</span></div>
+    <div class="qs">${qs} · <b>Box score ›</b></div></a>`;
+}
+
+function vResultats(C) {
+  const tf = S.teamF;
+  let ms = C.L.matches.filter(m => m.j <= C.J && (!tf || m.h.team === tf || m.a.team === tf));
+  const js = [...new Set(ms.map(m => m.j))].sort((a, b) => b - a);
+  return `<h2>Résultats & Box scores</h2><div class="tools">${teamFilter(C)}</div>`
+    + (js.length ? js.map(j => `<h3>Journée ${j}</h3><div class="grid g4">${ms.filter(m => m.j === j).map(matchCard).join('')}</div>`).join('') : '<p>Aucun match.</p>');
+}
+
+function teamFilter(C) {
+  return `<select onchange="S.teamF=this.value;render()"><option value="">Toutes les équipes</option>${C.L.teams.map(t => `<option ${S.teamF === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+}
+
+function vMatch(C, id) {
+  const m = C.L.matches.find(x => x.id === +id);
+  if (!m) return '<p>Match introuvable.</p>';
+  const ot = m.h.q[4] != null || m.a.q[4] != null;
+  const qh = ['Q1', 'Q2', 'Q3', 'Q4'].concat(ot ? ['Prol.'] : []);
+  const qrow = s => `<tr><td class="l nm">${tlink(s.team)}</td>${qh.map((_, i) => `<td>${s.q[i] ?? '–'}</td>`).join('')}<td class="b">${s.pts}</td></tr>`;
+  const W = m.h.pts > m.a.pts;
+  const side = (s, o, home) => {
+    const lines = C.L.lines.filter(r => r[0] === m.j && r[1] === s.team);
+    const cols = [
+      {l: '#', v: r => +r[2] || 0, h: r => esc(r[2])},
+      {l: 'Joueur', c: 'l nm c1', v: r => r[3], h: r => `${r[4] ? '<span class="st" title="Titulaire">*</span> ' : ''}<a href="#${S.lg}/joueur/${enc(s.team + '|' + r[3])}">${esc(r[3])}</a>`},
+      {l: 'MIN', v: r => r[5], h: r => fmin(r[5])},
+      {l: 'PTS', v: r => r[22], c: 'b'},
+      {l: 'TIRS', v: r => r[6] + r[8], h: r => `${r[6] + r[8]}/${r[7] + r[9]}`},
+      {l: '%', v: r => div(r[6] + r[8], r[7] + r[9]), f: pc},
+      {l: '2PT', v: r => r[6], h: r => `${r[6]}/${r[7]}`},
+      {l: '3PT', v: r => r[8], h: r => `${r[8]}/${r[9]}`},
+      {l: 'LF', v: r => r[10], h: r => `${r[10]}/${r[11]}`},
+      {l: 'RO', v: r => r[12]}, {l: 'RD', v: r => r[13]}, {l: 'REB', v: r => r[12] + r[13]},
+      {l: 'PD', v: r => r[14]}, {l: 'BP', v: r => r[15]}, {l: 'IN', v: r => r[16]}, {l: 'CT', v: r => r[17]},
+      {l: 'F', v: r => r[18]}, {l: 'FP', v: r => r[19]},
+      {l: '+/-', v: r => r[20], h: r => sgc(r[20])}, {l: 'EV', v: r => r[21]}
+    ];
+    const t = s.st, tr = t['2PR'] + t['3PR'], tt = t['2PT'] + t['3PT'];
+    const foot = `<tr class="tot"><td></td><td class="l c1">Totaux équipe</td><td>200:00</td><td>${s.pts}</td><td>${tr}/${tt}</td><td>${pc(div(tr, tt))}</td><td>${t['2PR']}/${t['2PT']}</td><td>${t['3PR']}/${t['3PT']}</td><td>${t.LFR}/${t.LFT}</td><td>${t.RO}</td><td>${t.RD}</td><td>${t.RO + t.RD}</td><td>${t.PD}</td><td>${t.BP}</td><td>${t.IN}</td><td>${t.CTR}</td><td>${t.F}</td><td>${t.FP}</td><td></td><td>${t.EV}</td></tr>`;
+    return `<h3>${tlink(s.team)} <span class="tag">${home ? 'Domicile' : 'Extérieur'}</span></h3>`
+      + (lines.length ? table('bx' + m.id + s.team, cols, lines, {sort: null, rc: r => (r[5] > 0 ? '' : 'dnp'), foot})
+        : `<div class="card">Pas de statistiques individuelles saisies pour ce match.</div>`);
+  };
+  const ex = [['Points sur balles perdues adv.', 'ptsBP'], ['Points dans la raquette', 'ptsRaq'], ['Points sur 2e chance', 'pts2c'], ['Points en contre-attaque', 'ptsCA'], ['Points du banc', 'ptsBanc'], ['Plus grand écart', 'avMax'], ['Plus longue série', 'serieMax']];
+  return `<div class="tools noprint"><a class="btn" href="javascript:history.back()">‹ Retour</a><button class="btn" onclick="print()">Imprimer</button></div>
+    <div class="card"><div class="sub" style="margin:0;text-align:center">${esc(C.L.label)} · Journée ${m.j} · ${fdate(m.date)}${m.fiche ? ' · fiche n° ' + esc(m.fiche) : ''}</div>
+    <div class="score"><div class="tm"><a href="#${S.lg}/equipe/${enc(m.h.team)}">${esc(m.h.team)}</a><small>Domicile</small></div>
+      <div class="pts ${W ? '' : 'lo'}">${m.h.pts}</div><div class="mid">–</div><div class="pts ${W ? 'lo' : ''}">${m.a.pts}</div>
+      <div class="tm"><a href="#${S.lg}/equipe/${enc(m.a.team)}">${esc(m.a.team)}</a><small>Extérieur</small></div></div></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="tw"><table><thead><tr><th class="l ns">Équipe</th>${qh.map(q => `<th class="ns">${q}</th>`).join('')}<th class="ns">Total</th></tr></thead><tbody>${qrow(m.h)}${qrow(m.a)}</tbody></table></div>
+      <div class="tw"><table><thead><tr><th class="l ns">Stats complémentaires</th><th class="ns">${esc(m.h.team)}</th><th class="ns">${esc(m.a.team)}</th></tr></thead><tbody>
+        ${ex.map(([l, k]) => `<tr><td class="l">${l}</td><td>${m.h.st[k] ?? '–'}</td><td>${m.a.st[k] ?? '–'}</td></tr>`).join('')}
+        <tr><td class="l">Possessions</td><td>${f1(m.h.poss)}</td><td>${f1(m.a.poss)}</td></tr></tbody></table></div>
+    </div>
+    ${side(m.h, m.a, true)}${side(m.a, m.h, false)}
+    <div class="note">* = titulaire · Les totaux d'équipe proviennent de la ligne « Totaux » de la fiche FIBA (rebonds d'équipe inclus).</div>`;
+}
+
+/* ---------- leaders ---------- */
+const PCATS = [
+  ['Points', 'PTS'], ['Rebonds', 'REB'], ['Passes décisives', 'PD'], ['Interceptions', 'IN'], ['Contres', 'CT'],
+  ['Évaluation', 'EV'], ['3 points réussis', '3PR'], ['Minutes', 'MIN'], ['Rebonds offensifs', 'RO'],
+  ['% aux tirs', 'T%', p => p.s[7] + p.s[9] >= 4 * p.MJ], ['% à 3 points', '3P%', p => p.s[9] >= 2 * p.MJ], ['% aux lancers francs', 'LF%', p => p.s[11] >= 2 * p.MJ]
+];
+const TCATS = [
+  ['Points marqués', 'PTS'], ['Points encaissés', 'PE', 1], ['Différentiel', 'DIFF'], ['Rebonds', 'REB'], ['Rebonds offensifs', 'RO'],
+  ['Passes décisives', 'PD'], ['Interceptions', 'IN'], ['Contres', 'CTR'], ['Balles perdues', 'BP', 1],
+  ['% aux tirs', 'T%'], ['% à 2 points', '2P%'], ['% à 3 points', '3P%'], ['% aux lancers francs', 'LF%'], ['Évaluation', 'EV'],
+  ['Points dans la raquette', 'ptsRaq'], ['Points du banc', 'ptsBanc'], ['Pts / 100 possessions', 'ORTG'], ['Pts encaissés / 100 poss.', 'DRTG', 1]
+];
+const isPct = k => k.endsWith('%');
+
+function vLeaders(C) {
+  const tab = S.ldrTab;
+  const seg = `<div class="pill"><button class="${tab === 'j' ? 'on' : ''}" onclick="S.ldrTab='j';render()">Joueurs</button><button class="${tab === 'e' ? 'on' : ''}" onclick="S.ldrTab='e';render()">Équipes</button></div>`;
+  if (tab === 'e') {
+    const ts = C.standings.filter(t => t.J);
+    const cards = TCATS.map(([l, k, asc]) => {
+      const top = ts.slice().sort((a, b) => (asc ? 1 : -1) * (tv(a, k, 'moy') - tv(b, k, 'moy'))).slice(0, 5);
+      return `<div class="card ldr"><h4>${l}</h4><ol>${top.map((t, i) => `<li><span class="n">${i + 1}</span><span class="w">${tlink(t.name)}</span><span class="v">${isPct(k) ? pc(tv(t, k, 'moy')) + '%' : f1(tv(t, k, 'moy'))}</span></li>`).join('')}</ol></div>`;
+    }).join('');
+    return `<h2>Leaders</h2><div class="sub">Moyennes par match · après la journée ${C.J}</div><div class="tools">${seg}</div><div class="grid g4">${cards}</div>`;
+  }
+  const mg = S.minG;
+  const pool = C.players.filter(p => p.MJ >= mg && p.MJ > 0);
+  const cards = PCATS.map(([l, k, cond]) => {
+    const top = pool.filter(p => !cond || cond(p)).sort((a, b) => pv(b, k, 'moy') - pv(a, k, 'moy')).slice(0, 5);
+    return `<div class="card ldr"><h4>${l}</h4><ol>${top.map((p, i) => `<li><span class="n">${i + 1}</span><span class="w">${plink(p)}<small>${esc(p.t)} · ${p.MJ} m.</small></span><span class="v">${isPct(k) ? pc(pv(p, k, 'moy')) + '%' : k === 'MIN' ? fmin(pv(p, k, 'moy')) : f1(pv(p, k, 'moy'))}</span></li>`).join('') || '<li>–</li>'}</ol></div>`;
+  }).join('');
+  const opts = Array.from({length: Math.max(1, C.J)}, (_, i) => `<option value="${i + 1}" ${mg === i + 1 ? 'selected' : ''}>${i + 1} match${i ? 's' : ''} min.</option>`).join('');
+  return `<h2>Leaders</h2><div class="sub">Moyennes par match · après la journée ${C.J}</div>
+    <div class="tools">${seg}<select onchange="S.minG=+this.value;render()">${opts}</select></div><div class="grid g4">${cards}</div>
+    <div class="note">Pourcentages : minimum 4 tirs, 2 tirs à 3 pts ou 2 lancers francs tentés par match.</div>`;
+}
+
+/* ---------- colonnes joueurs ---------- */
+function playerCols(mode, withTeam) {
+  const F = mode === 'moy' ? f1 : f0;
+  const sh = (a, b) => p => mode === 'moy' ? `${f1(pv(p, a, mode))}/${f1(pv(p, b, mode))}` : `${pv(p, a, mode)}/${pv(p, b, mode)}`;
+  const cols = [
+    {l: '#', v: p => +p.nos[0] || 0, h: p => esc(p.nos.join('/'))},
+    {l: 'Joueur', c: 'l nm c1', v: p => p.n, h: p => plink(p) + stag(p.st)},
+  ];
+  if (withTeam) cols.push({l: 'Équipe', c: 'l', v: p => p.t, h: p => tlink(p.t)});
+  return cols.concat([
+    {l: 'MJ', v: p => p.MJ, t: 'Matchs joués'},
+    {l: 'MIN', v: p => pv(p, 'MIN', mode), f: x => mode === 'moy' ? fmin(x) : f0(x)},
+    {l: 'PTS', v: p => pv(p, 'PTS', mode), f: F, c: 'b'},
+    {l: 'TIRS', v: p => pv(p, 'TR', mode), h: sh('TR', 'TT')},
+    {l: '%', v: p => pv(p, 'T%'), f: pc},
+    {l: '2PT', v: p => pv(p, '2PR', mode), h: sh('2PR', '2PT')}, {l: '%', v: p => pv(p, '2P%'), f: pc},
+    {l: '3PT', v: p => pv(p, '3PR', mode), h: sh('3PR', '3PT')}, {l: '%', v: p => pv(p, '3P%'), f: pc},
+    {l: 'LF', v: p => pv(p, 'LFR', mode), h: sh('LFR', 'LFT')}, {l: '%', v: p => pv(p, 'LF%'), f: pc},
+    {l: 'RO', v: p => pv(p, 'RO', mode), f: F}, {l: 'RD', v: p => pv(p, 'RD', mode), f: F}, {l: 'REB', v: p => pv(p, 'REB', mode), f: F},
+    {l: 'PD', v: p => pv(p, 'PD', mode), f: F}, {l: 'BP', v: p => pv(p, 'BP', mode), f: F},
+    {l: 'IN', v: p => pv(p, 'IN', mode), f: F}, {l: 'CT', v: p => pv(p, 'CT', mode), f: F},
+    {l: 'F', v: p => pv(p, 'F', mode), f: F}, {l: 'FP', v: p => pv(p, 'FP', mode), f: F},
+    {l: '+/-', v: p => pv(p, 'PM', mode), h: p => p.MJ ? sgc(mode === 'moy' ? +f1(pv(p, 'PM', mode)) : pv(p, 'PM', mode)) : '–'},
+    {l: 'EV', v: p => pv(p, 'EV', mode), f: F}
+  ]);
+}
+const modeSeg = () => `<div class="pill"><button class="${S.mode === 'moy' ? 'on' : ''}" onclick="S.mode='moy';render()">En moyenne</button><button class="${S.mode === 'cum' ? 'on' : ''}" onclick="S.mode='cum';render()">Cumulés</button></div>`;
+
+/* ---------- fiche équipe ---------- */
+function vEquipe(C, name) {
+  const L = C.L;
+  if (!name || !C.T[name]) name = (USER.team && L.teams.find(t => t.toLowerCase() === USER.team.toLowerCase())) || C.standings[0]?.name;
+  const t = C.T[name];
+  const chips = `<div class="chips">${C.standings.map(x => `<a href="#${S.lg}/equipe/${enc(x.name)}" class="${x.name === name ? 'on' : ''} ${mine(x.name) ? 'my' : ''}">${esc(x.name)}</a>`).join('')}</div>`;
+  if (!t) return chips;
+  const k = (l, v) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+  const kpis = `<div class="kpis">${k('Classement', t.rank + '<small style="font-size:13px;color:var(--mute)">/' + C.standings.length + '</small>')}${k('Bilan', t.V + '-' + t.D)}${k('Points', tv(t, 'PTS', 'moy') ? f1(tv(t, 'PTS', 'moy')) : '–')}${k('Encaissés', f1(tv(t, 'PE', 'moy')))}${k('Diff.', sg(+f1(tv(t, 'DIFF', 'moy'))))}${k('Rebonds', f1(tv(t, 'REB', 'moy')))}${k('Passes', f1(tv(t, 'PD', 'moy')))}${k('% tirs', pc(tv(t, 'T%')) + '%')}${k('% 3 pts', pc(tv(t, '3P%')) + '%')}${k('Pts/100 poss.', f1(tv(t, 'ORTG')))}</div>`;
+  const games = t.games.map(g => `<tr><td>J${g.m.j}</td><td class="l">${fdate(g.m.date)}</td><td class="l">${g.home ? 'vs' : '@'}</td><td class="l nm">${tlink(g.op.team)}</td><td><span class="f ${g.win ? 'v' : 'd'}">${g.win ? 'V' : 'D'}</span></td><td class="b">${g.me.pts}-${g.op.pts}</td><td>${sgc(g.me.pts - g.op.pts)}</td><td>${g.me.st['2PR'] + g.me.st['3PR']}/${g.me.st['2PT'] + g.me.st['3PT']}</td><td>${g.me.st.RO + g.me.st.RD}</td><td>${g.me.st.PD}</td><td>${g.me.st.BP}</td><td>${g.me.st.EV}</td><td class="noprint"><a class="tl" href="#${S.lg}/match/${g.m.id}">Box score ›</a></td></tr>`).join('');
+  const ps = C.players.filter(p => p.t === name);
+  const lead = [['Points', 'PTS'], ['Rebonds', 'REB'], ['Passes', 'PD'], ['Évaluation', 'EV']].map(([l, kk]) => {
+    const top = ps.filter(p => p.MJ).sort((a, b) => pv(b, kk, 'moy') - pv(a, kk, 'moy')).slice(0, 3);
+    return `<div class="card ldr"><h4>${l}</h4><ol>${top.map((p, i) => `<li><span class="n">${i + 1}</span><span class="w">${plink(p)}<small>${p.MJ} m.</small></span><span class="v">${f1(pv(p, kk, 'moy'))}</span></li>`).join('') || '<li>–</li>'}</ol></div>`;
+  }).join('');
+  const played = ps.filter(p => p.MJ).length;
+  return chips + `<div class="thead"><h2>${esc(name)}</h2><span class="rec">${esc(L.label)} · après la journée ${C.J}</span><button class="btn noprint" style="margin-left:auto" onclick="print()">Imprimer</button></div>` + kpis
+    + `<h3>Résultats match par match</h3><div class="tw"><table><thead><tr>${['J', 'Date', '', 'Adversaire', 'Rés.', 'Score', 'Écart', 'Tirs', 'REB', 'PD', 'BP', 'EV', ''].map((h, i) => `<th class="ns ${[1, 2, 3].includes(i) ? 'l' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${games || '<tr><td colspan="13" class="l">Aucun match</td></tr>'}</tbody></table></div>`
+    + `<h3>Leaders de l'équipe</h3><div class="grid g4">${lead}</div>`
+    + `<h3>Statistiques des joueurs</h3><div class="tools">${modeSeg()}<span class="note" style="margin:0">Effectif : ${ps.length} joueur(s) · ${played} ont joué</span></div>`
+    + table('eq' + S.lg + name, playerCols(S.mode, false), ps, {sort: 3, rc: p => p.MJ ? '' : 'dnp'})
+    + teamAvgTable(t);
+}
+function teamAvgTable(t) {
+  const rows = [['Moyennes', 'moy'], ['Totaux', 'cum']];
+  const F = m => m === 'moy' ? f1 : f0;
+  const cells = m => [tv(t, 'PTS', m), tv(t, 'PE', m), tv(t, 'TR', m), tv(t, 'TT', m), tv(t, 'T%'), tv(t, '2PR', m), tv(t, '2PT', m), tv(t, '2P%'), tv(t, '3PR', m), tv(t, '3PT', m), tv(t, '3P%'), tv(t, 'LFR', m), tv(t, 'LFT', m), tv(t, 'LF%'), tv(t, 'RO', m), tv(t, 'RD', m), tv(t, 'REB', m), tv(t, 'PD', m), tv(t, 'BP', m), tv(t, 'IN', m), tv(t, 'CTR', m), tv(t, 'F', m), tv(t, 'EV', m)];
+  const pcts = [4, 7, 10, 13];
+  const hd = ['PTS', 'PE', 'TR', 'TT', 'T%', '2PR', '2PT', '2P%', '3PR', '3PT', '3P%', 'LFR', 'LFT', 'LF%', 'RO', 'RD', 'REB', 'PD', 'BP', 'IN', 'CT', 'F', 'EV'];
+  return `<h3>Statistiques de l'équipe</h3><div class="tw"><table><thead><tr><th class="l ns"></th>${hd.map(h => `<th class="ns">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([l, m]) => `<tr><td class="l nm">${l}</td>${cells(m).map((v, i) => `<td>${pcts.includes(i) ? pc(v) : F(m)(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- tous les joueurs ---------- */
+function vJoueurs(C) {
+  const q = S.q.trim().toLowerCase();
+  const ps = C.players.filter(p => (!S.teamF || p.t === S.teamF) && (!q || p.n.toLowerCase().includes(q)) && (p.MJ >= S.minG || (S.minG === 0)));
+  const opts = [0].concat(Array.from({length: Math.max(1, C.J)}, (_, i) => i + 1)).map(i => `<option value="${i}" ${S.minG === i ? 'selected' : ''}>${i === 0 ? 'Tout l\'effectif' : i + ' match' + (i > 1 ? 's' : '') + ' min.'}</option>`).join('');
+  return `<h2>Statistiques joueurs</h2><div class="sub">${esc(C.L.label)} · après la journée ${C.J} · cliquez un nom pour sa fiche, un en-tête pour trier</div>
+    <div class="tools">${modeSeg()}${teamFilter(C)}<select onchange="S.minG=+this.value;render()">${opts}</select>
+    <input type="search" placeholder="Rechercher un joueur…" value="${esc(S.q)}" oninput="S.q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{render();const i=document.querySelector('.tools input[type=search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+    <span class="note" style="margin:0">${ps.length} joueur(s)</span></div>`
+    + table('pl' + S.lg, playerCols(S.mode, true), ps, {sort: 5, rc: p => (p.MJ ? '' : 'dnp') + (mine(p.t) ? ' mine' : '')});
+}
+
+/* ---------- fiche joueur ---------- */
+function vJoueur(C, key) {
+  const p = C.players.find(x => x.key === key);
+  if (!p) return '<p>Joueur introuvable.</p>';
+  const k = (l, v) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`;
+  const log = p.log.filter(x => x.m);
+  const rows = log.map(({r, m}) => {
+    const home = m.h.team === p.t, me = home ? m.h : m.a, op = home ? m.a : m.h, win = me.pts > op.pts;
+    return `<tr class="${r[5] > 0 ? '' : 'dnp'}"><td>J${r[0]}</td><td class="l">${fdate(m.date)}</td><td class="l">${home ? 'vs' : '@'} ${tlink(op.team)}</td><td><a class="tl" href="#${S.lg}/match/${m.id}"><span class="f ${win ? 'v' : 'd'}">${win ? 'V' : 'D'}</span> ${me.pts}-${op.pts}</a></td><td>${r[4] ? '<span class="st">*</span>' : ''}</td><td>${fmin(r[5])}</td><td class="b">${r[22]}</td><td>${r[6] + r[8]}/${r[7] + r[9]}</td><td>${r[6]}/${r[7]}</td><td>${r[8]}/${r[9]}</td><td>${r[10]}/${r[11]}</td><td>${r[12]}</td><td>${r[13]}</td><td>${r[12] + r[13]}</td><td>${r[14]}</td><td>${r[15]}</td><td>${r[16]}</td><td>${r[17]}</td><td>${r[18]}</td><td>${sgc(r[20])}</td><td>${r[21]}</td></tr>`;
+  }).join('');
+  const hd = ['J', 'Date', 'Adversaire', 'Résultat', 'Tit.', 'MIN', 'PTS', 'TIRS', '2PT', '3PT', 'LF', 'RO', 'RD', 'REB', 'PD', 'BP', 'IN', 'CT', 'F', '+/-', 'EV'];
+  return `<div class="tools noprint"><a class="btn" href="javascript:history.back()">‹ Retour</a><button class="btn" onclick="print()">Imprimer</button></div>
+    <div class="thead"><h2>${esc(p.n)}${stag(p.st)}</h2><span class="rec">${tlink(p.t)} · n° ${esc(p.nos.join('/') || '–')} · ${p.MJ} match(s), ${p.tit} titularisation(s)</span></div>
+    <div class="kpis">${k('Points', f1(pv(p, 'PTS', 'moy')))}${k('Rebonds', f1(pv(p, 'REB', 'moy')))}${k('Passes', f1(pv(p, 'PD', 'moy')))}${k('Interceptions', f1(pv(p, 'IN', 'moy')))}${k('Évaluation', f1(pv(p, 'EV', 'moy')))}${k('Minutes', fmin(pv(p, 'MIN', 'moy')))}${k('% tirs', pc(pv(p, 'T%')))}${k('% 3 pts', pc(pv(p, '3P%')))}${k('% LF', pc(pv(p, 'LF%')))}${k('TS%', pc(pv(p, 'TS%')))}</div>
+    <h3>Match par match</h3><div class="tw"><table><thead><tr>${hd.map((h, i) => `<th class="ns ${[1, 2].includes(i) ? 'l' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${rows || '<tr><td colspan="21" class="l">Aucun match joué</td></tr>'}</tbody></table></div>
+    <h3>Moyennes et cumuls</h3>${table('pj', playerCols('moy', false).slice(2), [p])}${table('pj2', playerCols('cum', false).slice(2), [p])}`;
+}
+
+/* ---------- moyennes / totaux / avancées équipes ---------- */
+function vStats(C) {
+  const tab = S.statTab, m = tab === 'cum' ? 'cum' : 'moy';
+  const F = m === 'moy' ? f1 : f0;
+  const seg = `<div class="pill">${[['moy', 'Moyennes'], ['cum', 'Totaux'], ['adv', 'Avancées'], ['def', 'Adversaires']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="S.statTab='${k}';render()">${l}</button>`).join('')}</div>`;
+  const base = [{l: 'Équipe', c: 'l nm c1', v: t => t.name, h: t => tlink(t.name)}, {l: 'J', v: t => t.J}];
+  const c = (l, k, f, ti) => ({l, v: t => tv(t, k, m), f: f || (isPct(k) ? pc : F), t: ti});
+  let cols;
+  if (tab === 'adv') {
+    cols = base.concat([
+      {l: 'Poss.', v: t => tv(t, 'POSS', 'moy'), f: f1, t: 'Possessions par match'},
+      {l: 'Off. Rtg', v: t => tv(t, 'ORTG'), f: f1, t: 'Points marqués pour 100 possessions'},
+      {l: 'Déf. Rtg', v: t => tv(t, 'DRTG'), f: f1, t: 'Points encaissés pour 100 possessions adverses'},
+      {l: 'Net', v: t => tv(t, 'NET'), h: t => sgc(+f1(tv(t, 'NET')))},
+      {l: 'eFG%', v: t => tv(t, 'eFG%'), f: pc, t: 'Adresse effective (3 pts pondérés)'},
+      {l: 'TS%', v: t => tv(t, 'TS%'), f: pc, t: 'True shooting'},
+      {l: 'BP %', v: t => tv(t, 'BP%'), f: pc, t: 'Balles perdues par possession'},
+      {l: 'PD/TR %', v: t => tv(t, 'AST%'), f: pc, t: 'Part des paniers sur passe décisive'},
+      {l: 'Pts sur BP', v: t => tv(t, 'ptsBP', 'moy'), f: f1}, {l: 'Pts raquette', v: t => tv(t, 'ptsRaq', 'moy'), f: f1},
+      {l: 'Pts 2e chance', v: t => tv(t, 'pts2c', 'moy'), f: f1}, {l: 'Pts contre-att.', v: t => tv(t, 'ptsCA', 'moy'), f: f1},
+      {l: 'Pts banc', v: t => tv(t, 'ptsBanc', 'moy'), f: f1},
+      {l: '% raquette', v: t => tv(t, '%RAQ'), f: pc}, {l: '% banc', v: t => tv(t, '%BANC'), f: pc},
+      {l: 'Écart max', v: t => t.avMax}, {l: 'Série max', v: t => t.serie}
+    ]);
+  } else if (tab === 'def') {
+    const o = (l, k, f) => ({l, v: t => k(t), f: f || f1});
+    cols = base.concat([
+      o('PTS enc.', t => tv(t, 'PE', 'moy')),
+      o('TR adv.', t => (t.op['2PR'] + t.op['3PR']) / t.J), o('TT adv.', t => (t.op['2PT'] + t.op['3PT']) / t.J), o('% tirs adv.', t => tv(t, 'OT%'), pc),
+      o('3PR adv.', t => t.op['3PR'] / t.J), o('% 3 pts adv.', t => tv(t, 'O3P%'), pc),
+      o('LFT adv.', t => t.op.LFT / t.J), o('REB adv.', t => tv(t, 'OREB', 'moy')), o('RO adv.', t => t.op.RO / t.J),
+      o('PD adv.', t => t.op.PD / t.J), o('BP provoquées', t => t.op.BP / t.J), o('Pts raquette adv.', t => tv(t, 'OPTS_RAQ', 'moy')),
+      o('EV adv.', t => t.op.EV / t.J)
+    ]);
+  } else {
+    cols = base.concat([
+      ...(m === 'cum' ? [{l: 'V', v: t => t.V}, {l: 'D', v: t => t.D}] : []),
+      c('PTS', 'PTS'), c('PTS enc.', 'PE'), {l: 'Diff.', v: t => tv(t, 'DIFF', m), h: t => sgc(m === 'moy' ? +f1(tv(t, 'DIFF', m)) : tv(t, 'DIFF', m))},
+      c('2PR', '2PR'), c('2PT', '2PT'), c('2P%', '2P%'), c('3PR', '3PR'), c('3PT', '3PT'), c('3P%', '3P%'),
+      c('TR', 'TR'), c('TT', 'TT'), c('T%', 'T%'), c('LFR', 'LFR'), c('LFT', 'LFT'), c('LF%', 'LF%'),
+      c('RO', 'RO'), c('RD', 'RD'), c('REB', 'REB'), c('PD', 'PD'), c('BP', 'BP'), c('IN', 'IN'), c('CT', 'CTR'),
+      c('F', 'F'), c('FP', 'FP'), c('EV', 'EV')
+    ]);
+  }
+  const ts = C.standings.filter(t => t.J);
+  return `<h2>Statistiques par équipe</h2><div class="sub">${esc(C.L.label)} · après la journée ${C.J} · cliquez un en-tête pour trier</div><div class="tools">${seg}</div>`
+    + table('st' + S.lg + tab, cols, ts, {sort: 2, asc: tab === "def", rc: t => mine(t.name) ? "mine" : ""})
+    + `<div class="note">R = réussis, T = tentés · PD passes décisives · BP balles perdues · IN interceptions · CT contres · F fautes · FP fautes provoquées · EV évaluation. ${tab === 'adv' ? 'Possessions et stats complémentaires issues des fiches FIBA.' : ''}</div>`;
+}
+
+/* ================= routeur ================= */
+function parse() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const [lg, view, ...rest] = h.split('/');
+  return {lg: lg === 'D' ? 'D' : 'H', view: view || '', arg: rest.join('/')};
+}
+function render() {
+  const r = parse();
+  if (r.lg !== S.lg) { S.lg = r.lg; S.teamF = ''; }
+  const C = ctx();
+  let view = r.view;
+  if (!view) view = (USER.team && C.L.teams.some(t => t.toLowerCase() === USER.team.toLowerCase())) ? 'equipe' : 'classement';
+  document.querySelectorAll('#lgSeg button').forEach(b => b.classList.toggle('on', b.dataset.lg === S.lg));
+  const mj = maxJ();
+  $('#jSel').innerHTML = Array.from({length: mj}, (_, i) => mj - i).map(j => `<option value="${j}" ${j === C.J ? 'selected' : ''}>Après la journée ${j}</option>`).join('');
+  const navv = {match: 'resultats', joueur: 'joueurs'}[view] || view;
+  $('#nav').innerHTML = VIEWS.map(([k, l]) => `<a href="#${S.lg}/${k}" class="${navv === k ? 'on' : ''}">${l}</a>`).join('');
+  const fn = {classement: vClassement, resultats: vResultats, match: vMatch, leaders: vLeaders, equipe: vEquipe, joueurs: vJoueurs, joueur: vJoueur, stats: vStats}[view] || vClassement;
+  $('#main').innerHTML = fn(C, r.arg);
+  const L = C.L;
+  $('#foot').innerHTML = `Données mises à jour le ${esc(DATA.generated)} · source : ${esc(L.source)} (${esc(L.sourceDate)}) · saison ${esc(DATA.season)} · usage privé`;
+}
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+$('#lgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const r = parse(); location.hash = `${b.dataset.lg}/${['match', 'joueur'].includes(r.view) ? 'classement' : r.view}`; } });
+$('#jSel').addEventListener('change', e => { S.upTo[S.lg] = +e.target.value; render(); });
+
+/* ================= démarrage ================= */
+function start(data, user) {
+  DATA = data; USER = user;
+  $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+  $('#whoTxt').innerHTML = `<span>${user.role === 'federation' ? 'Fédération' : 'Club'} · </span><b>${esc(user.team || user.id)}</b>`;
+  if (!location.hash && user.team) { const d = data.leagues.H.teams.some(t => t.toLowerCase() === user.team.toLowerCase()) ? 'H' : 'D'; location.hash = d + '/'; }
+  render();
+}
+$('#logout').onclick = () => { sessionStorage.removeItem('ligue_s'); location.hash = ''; location.reload(); };
+$('#lform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#lbtn'); btn.disabled = true; btn.textContent = 'Vérification…'; $('#lerr').textContent = '';
+  try { const {data, user} = await login($('#lid').value, $('#lpw').value); start(data, user); }
+  catch (err) { $('#lerr').textContent = window.crypto && crypto.subtle ? 'Identifiant ou mot de passe incorrect.' : 'Navigateur non compatible (ouvrir avec Chrome, Edge, Safari ou Firefox récents).'; }
+  finally { btn.disabled = false; btn.textContent = 'Se connecter'; }
+});
+(async () => {
+  if (!window.LIGUE_ENC) { $('#lerr').textContent = 'Fichier donnees.js introuvable.'; return; }
+  const s = sessionStorage.getItem('ligue_s');
+  if (s) {
+    try { const o = JSON.parse(s); const data = await unlock(b64(o.k)); start(data, o); return; }
+    catch (e) { sessionStorage.removeItem('ligue_s'); }
+  }
+  $('#lid').focus();
+})();
+</script>
+</body>
+</html>
