@@ -155,13 +155,12 @@ footer{color:var(--mute);font-size:12px;text-align:center;padding:20px}
     <div class="ball">🏀</div>
     <h1>Ligue d'Or – Statistiques</h1>
     <p>Espace privé des clubs et de la fédération</p>
-    <label for="lid">Identifiant</label>
-    <input id="lid" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false">
+    <input type="text" name="username" value="ligue-or" autocomplete="username" hidden>
     <label for="lpw">Mot de passe</label>
-    <input id="lpw" name="password" type="password" autocomplete="current-password" required>
+    <input id="lpw" name="password" type="password" autocomplete="current-password" required autocapitalize="none" spellcheck="false">
     <button id="lbtn" type="submit">Se connecter</button>
     <div class="err" id="lerr"></div>
-    <small>Les données sont chiffrées : elles ne s'affichent qu'avec un compte valide.</small>
+    <small>Saisissez le mot de passe reçu par votre club ou la fédération. Les données sont chiffrées : elles ne s'affichent qu'avec un mot de passe valide.</small>
   </form>
 </section>
 
@@ -210,13 +209,14 @@ async function unlock(dkey) {
   const bytes = await openBox(dkey, window.LIGUE_ENC.data);
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-async function login(id, pw) {
+async function login(pw) {
   const E = window.LIGUE_ENC;
-  const a = E.accounts.find(x => x.id === id.trim().toLowerCase());
-  if (!a) throw new Error('auth');
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.trim()), 'PBKDF2', false, ['deriveBits']);
-  const kek = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: b64(a.salt), iterations: E.iter}, base, 512));
-  const dkey = await openBox(kek, a.key);
+  // mot de passe seul : on l'essaie sur chaque compte en parallèle, le bon est celui qui déchiffre
+  const {a, dkey} = await Promise.any(E.accounts.map(async a => {
+    const kek = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: b64(a.salt), iterations: E.iter}, base, 512));
+    return {a, dkey: await openBox(kek, a.key)};
+  }));
   const data = await unlock(dkey);
   sessionStorage.setItem('ligue_s', JSON.stringify({k: ub64(dkey), id: a.id, role: a.role, team: a.team}));
   return {data, user: a};
@@ -669,8 +669,8 @@ $('#logout').onclick = () => { sessionStorage.removeItem('ligue_s'); location.ha
 $('#lform').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = $('#lbtn'); btn.disabled = true; btn.textContent = 'Vérification…'; $('#lerr').textContent = '';
-  try { const {data, user} = await login($('#lid').value, $('#lpw').value); start(data, user); }
-  catch (err) { $('#lerr').textContent = window.crypto && crypto.subtle ? 'Identifiant ou mot de passe incorrect.' : 'Navigateur non compatible (ouvrir avec Chrome, Edge, Safari ou Firefox récents).'; }
+  try { const {data, user} = await login($('#lpw').value); start(data, user); }
+  catch (err) { $('#lerr').textContent = window.crypto && crypto.subtle ? 'Mot de passe incorrect. Vérifiez les majuscules et les tirets.' : 'Navigateur non compatible (ouvrir avec Chrome, Edge, Safari ou Firefox récents).'; }
   finally { btn.disabled = false; btn.textContent = 'Se connecter'; }
 });
 (async () => {
@@ -680,7 +680,7 @@ $('#lform').addEventListener('submit', async e => {
     try { const o = JSON.parse(s); const data = await unlock(b64(o.k)); start(data, o); return; }
     catch (e) { sessionStorage.removeItem('ligue_s'); }
   }
-  $('#lid').focus();
+  $('#lpw').focus();
 })();
 </script>
 </body>
