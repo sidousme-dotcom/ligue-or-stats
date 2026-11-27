@@ -138,6 +138,7 @@ tr.top3 .rk{background:var(--gold);color:var(--char)}
 .pos{color:var(--win)}.neg{color:var(--loss)}
 .note{color:var(--mute);font-size:12px;margin-top:8px}
 .badge{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font:800 11px/1 var(--fd);color:#fff;flex:none;letter-spacing:.2px;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.badge.lg{background:#fff;border:0;border-radius:9px;padding:2px;object-fit:contain;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .tcell{display:inline-flex;align-items:center;gap:9px}
 
 /* ---- matchs ---- */
@@ -458,7 +459,11 @@ document.addEventListener('click', e => {
 const tlink = n => `<a class="tl" href="#${S.lg}/equipe/${enc(n)}">${esc(n)}</a>`;
 /* pastille d'équipe (initiales, couleur stable par équipe) en attendant les logos des clubs */
 const BCOL = ['#b5541c', '#1f5f8b', '#2f7d4f', '#7a2e8a', '#a8323c', '#1d6f6a', '#8a6a12', '#3c4fa0', '#9c3d6b', '#4f6b1f', '#b0432a', '#2a5470'];
+/* logos des clubs : site/logos/<nom-en-minuscules>.jpg ; sinon pastille d'initiales */
+const LOGOS = new Set(['abc', 'abi-snipers', 'asa', 'azur', 'cba', 'csa', 'digital', 'fba', 'fusion', 'global', 'gspm', 'hypersonics', 'injs', 'jca-kings', 'nca', 'soa', 'warriors']);
+const slug = n => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function badge(n) {
+  if (LOGOS.has(slug(n))) return `<img class="badge lg" src="logos/${slug(n)}.jpg" alt="" loading="lazy">`;
   let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const w = n.split(/\s+/), ini = (w[0].length <= 4 ? w[0] : w[0].slice(0, 3)).toUpperCase();
   return `<span class="badge" style="background:${BCOL[h % BCOL.length]}" aria-hidden="true">${esc(ini)}</span>`;
