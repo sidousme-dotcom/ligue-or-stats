@@ -361,7 +361,24 @@ function ctx() {
   teams.forEach(t => { t.pts = 2 * t.V + t.D; t.diff = t.PM - t.PE; t.games.sort((a, b) => a.m.j - b.m.j || (a.m.date || '').localeCompare(b.m.date || '')); });
   const standings = teams.filter(t => t.J > 0 || L.teams.includes(t.name))
     .sort((a, b) => b.pts - a.pts || b.diff - a.diff || b.PM - a.PM || a.name.localeCompare(b.name));
-  standings.forEach((t, i) => t.rank = i + 1);
+if (L.tiebreak === 'fibb') {
+  // règlement FIBB : à égalité de points, confrontation directe (victoires puis écart) si les deux équipes se sont rencontrées,
+  // sinon différence générale puis points marqués ; rang = nombre d'équipes à égalité classées devant
+  const gen = (a, b) => b.diff - a.diff || b.PM - a.PM;
+  const ahead = (a, b) => {   // a devant b ?
+    const g = a.games.filter(x => x.op.team === b.name);
+    if (g.length) {
+      const w = g.filter(x => x.win).length, l = g.length - w;
+      if (w !== l) return w > l;
+      const d = g.reduce((s, x) => s + x.me.pts - x.op.pts, 0);
+      if (d) return d > 0;
+    }
+    return gen(a, b) < 0;
+  };
+  standings.forEach(t => t.behind = standings.filter(o => o !== t && o.pts === t.pts && ahead(o, t)).length);
+  standings.sort((a, b) => b.pts - a.pts || a.behind - b.behind || gen(a, b) || a.name.localeCompare(b.name));
+}
+standings.forEach((t, i) => t.rank = i + 1);
 
   // joueurs
   const P = {};
@@ -493,9 +510,9 @@ function vClassement(C) {
     {l: 'Forme', h: t => form(t)}
   ];
   const last = C.ms.filter(m => m.j === C.J);
-  return `<h2>Classement – ${esc(C.L.label)}</h2><div class="sub">Situation après la journée ${C.J} · départage : points, différence, points marqués</div>`
+  return `<h2>Classement – ${esc(C.L.label)}</h2><div class="sub">Situation après la journée ${C.J} · départage : ${C.L.tiebreak === 'fibb' ? 'points, confrontation directe, différence, points marqués' : 'points, différence, points marqués'}</div>`
     + table('cl' + S.lg, cols, C.standings, {sort: null, rc: t => (mine(t.name) ? 'mine ' : '') + (t.rank <= 3 ? 'top3' : '')})
-    + `<div class="note">Barème : 2 pts par victoire, 1 pt par défaite. Les confrontations directes (règlement FIBB) ne sont pas appliquées.</div>`
+    + `<div class="note">Barème : 2 pts par victoire, 1 pt par défaite. ${C.L.tiebreak === 'fibb' ? 'À égalité de points : confrontation directe si les équipes se sont rencontrées (règlement FIBB), sinon différence générale puis points marqués.' : 'À égalité de points : différence générale puis points marqués.'}</div>`
     + (last.length ? `<h3>Résultats de la journée ${C.J}</h3><div class="grid g4">${last.map(matchCard).join('')}</div>` : '');
 }
 
