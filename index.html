@@ -130,6 +130,8 @@ td.c1{background:var(--paper);max-width:46vw;overflow:hidden;text-overflow:ellip
 tr.top3 td:first-child{color:var(--gold2)}
 .rk{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:7px;background:var(--sand);font:800 16px var(--fd)}
 tr.top3 .rk{background:var(--gold);color:var(--char)}
+tr.cut td{border-bottom:2px dashed var(--gold)}
+.qbox{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--gold);vertical-align:-1px;margin-right:5px}
 .tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:var(--sand);color:var(--mute);margin-left:5px;vertical-align:1px}
 .tag.e{background:#e2eefb;color:#1d5fa8}.tag.a{background:#fbe5e2;color:#a3332b}
 .st{color:var(--gold2);font-weight:800}
@@ -498,6 +500,7 @@ const VIEWS = [
 ];
 
 function vClassement(C) {
+  const Q = S.lg === 'H' ? 8 : 4; // nombre de qualifiés pour les playoffs
   const cols = [
     {l: 'Rg', v: t => t.rank, h: t => `<span class="rk">${t.rank}</span>`},
     {l: 'Équipe', c: 'l nm c1', v: t => t.name, h: t => tbl(t.name)},
@@ -511,8 +514,8 @@ function vClassement(C) {
   ];
   const last = C.ms.filter(m => m.j === C.J);
   return `<h2>Classement – ${esc(C.L.label)}</h2><div class="sub">Situation après la journée ${C.J} · départage : ${C.L.tiebreak === 'fibb' ? 'points, confrontation directe, différence, points marqués' : 'points, différence, points marqués'}</div>`
-    + table('cl' + S.lg, cols, C.standings, {sort: null, rc: t => (mine(t.name) ? 'mine ' : '') + (t.rank <= 3 ? 'top3' : '')})
-    + `<div class="note">Barème : 2 pts par victoire, 1 pt par défaite. ${C.L.tiebreak === 'fibb' ? 'À égalité de points : confrontation directe si les équipes se sont rencontrées (règlement FIBB), sinon différence générale puis points marqués.' : 'À égalité de points : différence générale puis points marqués.'}</div>`
+    + table('cl' + S.lg, cols, C.standings, {sort: null, rc: t => (mine(t.name) ? 'mine ' : '') + (t.rank <= Q ? 'top3' : '') + (t.rank === Q ? ' cut' : '')})
+    + `<div class="note"><span class="qbox"></span><b>Les ${Q} premiers sont qualifiés pour les playoffs.</b></div><div class="note">Barème : 2 pts par victoire, 1 pt par défaite. ${C.L.tiebreak === 'fibb' ? 'À égalité de points : confrontation directe si les équipes se sont rencontrées (règlement FIBB), sinon différence générale puis points marqués.' : 'À égalité de points : différence générale puis points marqués.'}</div>`
     + (last.length ? `<h3>Résultats de la journée ${C.J}</h3><div class="grid g4">${last.map(matchCard).join('')}</div>` : '');
 }
 
