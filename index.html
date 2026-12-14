@@ -359,20 +359,31 @@ function ctx() {
       byJT[m.j + '|' + me.team] = m;
     }
   }
+  // forfaits (onglet « Équipes ») : comptent dans J, V, D, Pts, PM, PE et Diff. du classement seulement
+  const ffs = (L.forfeits || []).filter(f => f.j <= J), ffScore = L.ffScore ?? 20, ffLPts = L.ffLoserPts ?? 0;
+  Object.values(T).forEach(t => { t.fV = 0; t.fD = 0; t.ffs = []; });
+  for (const f of ffs) { const w = mk(f.w), l = mk(f.l); w.fV = (w.fV || 0) + 1; l.fD = (l.fD || 0) + 1; (w.ffs = w.ffs || []).push(f); (l.ffs = l.ffs || []).push(f); }
   const teams = Object.values(T);
-  teams.forEach(t => { t.pts = 2 * t.V + t.D; t.diff = t.PM - t.PE; t.games.sort((a, b) => a.m.j - b.m.j || (a.m.date || '').localeCompare(b.m.date || '')); });
-  const standings = teams.filter(t => t.J > 0 || L.teams.includes(t.name))
-    .sort((a, b) => b.pts - a.pts || b.diff - a.diff || b.PM - a.PM || a.name.localeCompare(b.name));
+  teams.forEach(t => {
+    t.fV = t.fV || 0; t.fD = t.fD || 0; t.ffs = t.ffs || [];
+    t.cJ = t.J + t.fV + t.fD; t.cV = t.V + t.fV; t.cD = t.D + t.fD;
+    t.cPM = t.PM + t.fV * ffScore; t.cPE = t.PE + t.fD * ffScore;
+    t.pts = 2 * t.cV + t.D + ffLPts * t.fD; t.diff = t.cPM - t.cPE;
+    t.games.sort((a, b) => a.m.j - b.m.j || (a.m.date || '').localeCompare(b.m.date || ''));
+  });
+  const standings = teams.filter(t => t.cJ > 0 || L.teams.includes(t.name))
+    .sort((a, b) => b.pts - a.pts || b.diff - a.diff || b.cPM - a.cPM || a.name.localeCompare(b.name));
 if (L.tiebreak === 'fibb') {
   // règlement FIBB : à égalité de points, confrontation directe (victoires puis écart) si les deux équipes se sont rencontrées,
   // sinon différence générale puis points marqués ; rang = nombre d'équipes à égalité classées devant
-  const gen = (a, b) => b.diff - a.diff || b.PM - a.PM;
+  const gen = (a, b) => b.diff - a.diff || b.cPM - a.cPM;
   const ahead = (a, b) => {   // a devant b ?
     const g = a.games.filter(x => x.op.team === b.name);
-    if (g.length) {
-      const w = g.filter(x => x.win).length, l = g.length - w;
+    const fw = a.ffs.filter(f => f.w === a.name && f.l === b.name).length, fl = a.ffs.filter(f => f.l === a.name && f.w === b.name).length;
+    if (g.length || fw || fl) {
+      const w = g.filter(x => x.win).length + fw, l = g.length + fw + fl - w;
       if (w !== l) return w > l;
-      const d = g.reduce((s, x) => s + x.me.pts - x.op.pts, 0);
+      const d = g.reduce((s, x) => s + x.me.pts - x.op.pts, 0) + (fw - fl) * ffScore;
       if (d) return d > 0;
     }
     return gen(a, b) < 0;
@@ -504,18 +515,20 @@ function vClassement(C) {
   const cols = [
     {l: 'Rg', v: t => t.rank, h: t => `<span class="rk">${t.rank}</span>`},
     {l: 'Équipe', c: 'l nm c1', v: t => t.name, h: t => tbl(t.name)},
-    {l: 'J', v: t => t.J}, {l: 'V', v: t => t.V}, {l: 'D', v: t => t.D},
+    {l: 'J', v: t => t.cJ}, {l: 'V', v: t => t.cV}, {l: 'D', v: t => t.cD},
     {l: 'Pts', v: t => t.pts, c: 'b', t: '2 pts victoire, 1 pt défaite'},
-    {l: 'PM', v: t => t.PM, t: 'Points marqués'}, {l: 'PE', v: t => t.PE, t: 'Points encaissés'},
+    {l: 'PM', v: t => t.cPM, t: 'Points marqués'}, {l: 'PE', v: t => t.cPE, t: 'Points encaissés'},
     {l: 'Diff.', v: t => t.diff, h: t => sgc(t.diff)},
-    {l: 'PM/m', v: t => div(t.PM, t.J), f: f1}, {l: 'PE/m', v: t => div(t.PE, t.J), f: f1},
+    {l: 'PM/m', v: t => div(t.cPM, t.cJ), f: f1}, {l: 'PE/m', v: t => div(t.cPE, t.cJ), f: f1},
     {l: 'Dom.', v: t => t.dom[0], h: t => `${t.dom[0]}-${t.dom[1]}`}, {l: 'Ext.', v: t => t.ext[0], h: t => `${t.ext[0]}-${t.ext[1]}`},
     {l: 'Forme', h: t => form(t)}
   ];
   const last = C.ms.filter(m => m.j === C.J);
+  const ffs = (C.L.forfeits || []).filter(f => f.j <= C.J), ffScore = C.L.ffScore ?? 20, ffLPts = C.L.ffLoserPts ?? 0;
+  const ffNote = ffs.length ? `<div class="note"><b>Forfait${ffs.length > 1 ? 's' : ''} :</b> ${ffs.map(f => `J${f.j} ${esc(f.w)} – ${esc(f.l)}, forfait de ${esc(f.l)}`).join(' · ')}. Un forfait compte comme une victoire ${ffScore}-0 (2 pts pour le vainqueur, ${ffLPts} pt pour l'équipe forfait) dans le classement seulement : il n'entre dans aucune autre statistique.</div>` : '';
   return `<h2>Classement – ${esc(C.L.label)}</h2><div class="sub">Situation après la journée ${C.J} · départage : ${C.L.tiebreak === 'fibb' ? 'points, confrontation directe, différence, points marqués' : 'points, différence, points marqués'}</div>`
     + table('cl' + S.lg, cols, C.standings, {sort: null, rc: t => (mine(t.name) ? 'mine ' : '') + (t.rank <= Q ? 'top3' : '') + (t.rank === Q ? ' cut' : '')})
-    + `<div class="note"><span class="qbox"></span><b>Les ${Q} premiers sont qualifiés pour les playoffs.</b></div><div class="note">Barème : 2 pts par victoire, 1 pt par défaite. ${C.L.tiebreak === 'fibb' ? 'À égalité de points : confrontation directe si les équipes se sont rencontrées (règlement FIBB), sinon différence générale puis points marqués.' : 'À égalité de points : différence générale puis points marqués.'}</div>`
+    + `<div class="note"><span class="qbox"></span><b>Les ${Q} premiers sont qualifiés pour les playoffs.</b></div><div class="note">Barème : 2 pts par victoire, 1 pt par défaite. ${C.L.tiebreak === 'fibb' ? 'À égalité de points : confrontation directe si les équipes se sont rencontrées (règlement FIBB), sinon différence générale puis points marqués.' : 'À égalité de points : différence générale puis points marqués.'}</div>` + ffNote
     + (last.length ? `<h3>Résultats de la journée ${C.J}</h3><div class="grid g4">${last.map(matchCard).join('')}</div>` : '');
 }
 
