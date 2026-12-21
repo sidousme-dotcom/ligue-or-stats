@@ -391,6 +391,27 @@ if (L.tiebreak === 'fibb') {
   standings.forEach(t => t.behind = standings.filter(o => o !== t && o.pts === t.pts && ahead(o, t)).length);
   standings.sort((a, b) => b.pts - a.pts || a.behind - b.behind || gen(a, b) || a.name.localeCompare(b.name));
 }
+if (L.tiebreak === 'fiba') {
+  // règle FIBA (annexe D) : mini-classement entre les équipes à égalité (points, écart, points marqués de leurs matchs),
+  // puis écart général et points marqués ; dès qu'un critère sépare une partie du groupe, on recommence pour celles encore à égalité
+  const split = grp => {
+    if (grp.length < 2) return grp;
+    const names = new Set(grp.map(t => t.name)), H = new Map();
+    grp.forEach(t => {
+      const h = {p: 0, d: 0, m: 0};
+      t.games.forEach(x => { if (names.has(x.op.team)) { h.p += x.win ? 2 : 1; h.d += x.me.pts - x.op.pts; h.m += x.me.pts; } });
+      t.ffs.forEach(f => { if (names.has(f.w) && names.has(f.l)) { if (f.w === t.name) { h.p += 2; h.d += ffScore; h.m += ffScore; } else { h.p += ffLPts; h.d -= ffScore; } } });
+      H.set(t, h);
+    });
+    for (const crit of [t => H.get(t).p, t => H.get(t).d, t => H.get(t).m, t => t.diff, t => t.cPM]) {
+      const vals = [...new Set(grp.map(crit))].sort((a, b) => b - a);
+      if (vals.length > 1) return vals.flatMap(v => split(grp.filter(t => crit(t) === v)));
+    }
+    return grp;
+  };
+  const out = [...new Set(standings.map(t => t.pts))].flatMap(p => split(standings.filter(t => t.pts === p)));
+  standings.splice(0, standings.length, ...out);
+}
 standings.forEach((t, i) => t.rank = i + 1);
 
   // joueurs
@@ -526,9 +547,9 @@ function vClassement(C) {
   const last = C.ms.filter(m => m.j === C.J);
   const ffs = (C.L.forfeits || []).filter(f => f.j <= C.J), ffScore = C.L.ffScore ?? 20, ffLPts = C.L.ffLoserPts ?? 0;
   const ffNote = ffs.length ? `<div class="note"><b>Forfait${ffs.length > 1 ? 's' : ''} :</b> ${ffs.map(f => `J${f.j} ${esc(f.w)} – ${esc(f.l)}, forfait de ${esc(f.l)}`).join(' · ')}. Un forfait compte comme une victoire ${ffScore}-0 (2 pts pour le vainqueur, ${ffLPts} pt pour l'équipe forfait) dans le classement seulement : il n'entre dans aucune autre statistique.</div>` : '';
-  return `<h2>Classement – ${esc(C.L.label)}</h2><div class="sub">Situation après la journée ${C.J} · départage : ${C.L.tiebreak === 'fibb' ? 'points, confrontation directe, différence, points marqués' : 'points, différence, points marqués'}</div>`
+  return `<h2>Classement – ${esc(C.L.label)}</h2><div class="sub">Situation après la journée ${C.J} · départage : ${C.L.tiebreak === 'fiba' ? 'points, matchs entre équipes à égalité, différence, points marqués' : C.L.tiebreak === 'fibb' ? 'points, confrontation directe, différence, points marqués' : 'points, différence, points marqués'}</div>`
     + table('cl' + S.lg, cols, C.standings, {sort: null, rc: t => (mine(t.name) ? 'mine ' : '') + (t.rank <= Q ? 'top3' : '') + (t.rank === Q ? ' cut' : '')})
-    + `<div class="note"><span class="qbox"></span><b>Les ${Q} premiers sont qualifiés pour les playoffs.</b></div><div class="note">Barème : 2 pts par victoire, 1 pt par défaite. ${C.L.tiebreak === 'fibb' ? 'À égalité de points : confrontation directe si les équipes se sont rencontrées (règlement FIBB), sinon différence générale puis points marqués.' : 'À égalité de points : différence générale puis points marqués.'}</div>` + ffNote
+    + `<div class="note"><span class="qbox"></span><b>Les ${Q} premiers sont qualifiés pour les playoffs.</b></div><div class="note">Barème : 2 pts par victoire, 1 pt par défaite. ${C.L.tiebreak === 'fiba' ? 'À égalité de points (règle FIBA, annexe D) : on ne retient que les matchs joués entre les équipes à égalité (points de classement, puis différence, puis points marqués), ensuite la différence générale et les points marqués sur tous les matchs. Dès qu’une équipe est départagée, on recommence pour celles qui restent à égalité.' : C.L.tiebreak === 'fibb' ? 'À égalité de points : confrontation directe si les équipes se sont rencontrées (règlement FIBB), sinon différence générale puis points marqués.' : 'À égalité de points : différence générale puis points marqués.'}</div>` + ffNote
     + (last.length ? `<h3>Résultats de la journée ${C.J}</h3><div class="grid g4">${last.map(matchCard).join('')}</div>` : '');
 }
 
